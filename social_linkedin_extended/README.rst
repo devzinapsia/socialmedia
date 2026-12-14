@@ -64,6 +64,24 @@ A *Test LinkedIn comment* action on LinkedIn accounts checks whether the page
 can comment through the LinkedIn API: it creates and then deletes a real test
 comment, and gives a report (see *Usage*).
 
+Mentions of LinkedIn pages
+--------------------------
+
+A catalog of LinkedIn pages (*Social Marketing > Configuration > LinkedIn
+mentions*) gives each page a keyword. Writing ``@`` followed by a keyword in a
+post (e.g. ``@Odoo``) mentions that page when the post is published on
+LinkedIn: the page name is shown with a link to the page, as when mentioning
+it from LinkedIn.
+
+- The keyword is not case sensitive (``@odoo`` works too) and must be a whole
+  word: an email address (``sales@odoo.com``) or a longer word (``@OdooX``) is
+  not converted.
+- A ``@`` word that is not in the catalog stays plain text, as without this
+  module. With an empty catalog, the text sent to LinkedIn is exactly the one
+  of the core.
+- The catalog is shared by every company. Social Marketing users can read it,
+  only managers can change it.
+
 Technical notes
 ---------------
 
@@ -92,7 +110,14 @@ Limitations
 
 - Plain text only: no image in the comment, and ``@mentions`` or ``#hashtags``
   written in the comment are not turned into LinkedIn mentions (they stay plain
-  text).
+  text). Mentions of the catalog only apply to the text of the post.
+- Mentions: LinkedIn pages only, not people (the LinkedIn API gives no way to
+  find the identifier of a person). LinkedIn only links a mention when the
+  page name of the catalog is exactly the full name of the page, with the same
+  upper and lower case; otherwise it shows the text without a link and gives
+  no error. The preview of the post in Odoo still shows ``@keyword``, and the
+  *Feed* of Odoo shows the mentions of published posts as LinkedIn returns
+  them: ``@[Name](urn:li:organization:<ID>)``.
 - 1000 characters at most, tracked links included. The LinkedIn API does not
   document a limit for comments; the lowest figure given by LinkedIn help pages
   is used.
@@ -169,6 +194,33 @@ Scheduled action
 *Social: Retry LinkedIn first comments* runs every 60 minutes (*Settings >
 Technical > Automation > Scheduled Actions*, developer mode).
 
+LinkedIn mentions
+-----------------
+
+Social Marketing managers fill the catalog of pages that posts can mention:
+
+#. Go to *Social Marketing > Configuration > LinkedIn mentions* and click
+   *New*.
+#. *Keyword*: the word to write after ``@`` in the posts, letters and digits
+   only (e.g. ``Odoo`` for ``@Odoo``).
+#. *LinkedIn page name*: the name of the page exactly as LinkedIn shows it,
+   with the same upper and lower case (e.g. ``Odoo``). If it does not match,
+   LinkedIn publishes the post without the link.
+#. *LinkedIn organization ID*: the number of the page. The admin URL, the URN
+   (``urn:li:organization:<ID>``) or a whole mention
+   (``@[Name](urn:li:organization:<ID>)``) can be pasted as is: only the
+   number is kept.
+
+   - For a page you administer (e.g. your own company), it is in the URL of
+     the admin view of the page (``linkedin.com/company/<ID>/admin``).
+   - For another page (e.g. ``Odoo``), mention it once from LinkedIn itself in
+     a post of your page. The *Feed* of Odoo (with a stream of the posts of
+     your LinkedIn page) then shows that post with
+     ``@[Odoo](urn:li:organization:<ID>)``: it gives both the exact page name
+     and the ID.
+
+Archive a mention to stop converting its keyword.
+
 Usage
 =====
 
@@ -191,6 +243,15 @@ available as optional columns.
 On a failed comment, fix the cause given in the error (e.g. reconnect the
 account), then click *Retry comment* (Social Marketing managers only). Use the
 *LinkedIn comment failed* filter of the posts to find them.
+
+Mentioning a LinkedIn page
+--------------------------
+
+In the message of a post, write ``@`` followed by the keyword of a page of the
+catalog, e.g. ``Built with @Odoo by @Zinapsia``. When the post is published on
+LinkedIn, ``@Odoo`` becomes a mention of the page, with a link. Check the post
+on LinkedIn: if the name appears without a link, the page name of the catalog
+does not match the name of the page on LinkedIn.
 
 How to run the diagnostics
 --------------------------

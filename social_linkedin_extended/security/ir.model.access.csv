@@ -1,2 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_social_linkedin_comment_test_manager,social.linkedin.comment.test.manager,model_social_linkedin_comment_test,social.group_social_manager,1,1,1,1
+access_social_linkedin_mention_user,social.linkedin.mention.user,model_social_linkedin_mention,social.group_social_user,1,0,0,0
+access_social_linkedin_mention_manager,social.linkedin.mention.manager,model_social_linkedin_mention,social.group_social_manager,1,1,1,1

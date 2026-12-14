@@ -57,3 +57,30 @@ Scheduled action
 
 *Social: Retry LinkedIn first comments* runs every 60 minutes (*Settings >
 Technical > Automation > Scheduled Actions*, developer mode).
+
+LinkedIn mentions
+-----------------
+
+Social Marketing managers fill the catalog of pages that posts can mention:
+
+#. Go to *Social Marketing > Configuration > LinkedIn mentions* and click
+   *New*.
+#. *Keyword*: the word to write after ``@`` in the posts, letters and digits
+   only (e.g. ``Odoo`` for ``@Odoo``).
+#. *LinkedIn page name*: the name of the page exactly as LinkedIn shows it,
+   with the same upper and lower case (e.g. ``Odoo``). If it does not match,
+   LinkedIn publishes the post without the link.
+#. *LinkedIn organization ID*: the number of the page. The admin URL, the URN
+   (``urn:li:organization:<ID>``) or a whole mention
+   (``@[Name](urn:li:organization:<ID>)``) can be pasted as is: only the
+   number is kept.
+
+   - For a page you administer (e.g. your own company), it is in the URL of
+     the admin view of the page (``linkedin.com/company/<ID>/admin``).
+   - For another page (e.g. ``Odoo``), mention it once from LinkedIn itself in
+     a post of your page. The *Feed* of Odoo (with a stream of the posts of
+     your LinkedIn page) then shows that post with
+     ``@[Odoo](urn:li:organization:<ID>)``: it gives both the exact page name
+     and the ID.
+
+Archive a mention to stop converting its keyword.

@@ -18,6 +18,15 @@ On a failed comment, fix the cause given in the error (e.g. reconnect the
 account), then click *Retry comment* (Social Marketing managers only). Use the
 *LinkedIn comment failed* filter of the posts to find them.
 
+Mentioning a LinkedIn page
+--------------------------
+
+In the message of a post, write ``@`` followed by the keyword of a page of the
+catalog, e.g. ``Built with @Odoo by @Zinapsia``. When the post is published on
+LinkedIn, ``@Odoo`` becomes a mention of the page, with a link. Check the post
+on LinkedIn: if the name appears without a link, the page name of the catalog
+does not match the name of the page on LinkedIn.
+
 How to run the diagnostics
 --------------------------
 

@@ -83,6 +83,31 @@ class SocialLivePost(models.Model):
         )._linkedin_publish_first_comment(lookup_first=False)
 
     # ------------------------------------------------------------------
+    # Mentions
+    # ------------------------------------------------------------------
+
+    def _format_to_linkedin_little_text(self, input_string):
+        """Turn "@<keyword>" of the LinkedIn mentions catalog into mentions of their page.
+
+        The rest of the text is escaped by the core, exactly as without mentions.
+        Only used for the text of the post: the first comment is sent as is.
+        """
+        # sudo: a Social Marketing user (not manager) publishing a post must read the catalog
+        pattern, mentions = self.env["social.linkedin.mention"].sudo()._linkedin_mention_lookup()
+        if not pattern or not input_string:
+            return super()._format_to_linkedin_little_text(input_string)
+        parts = []
+        position = 0
+        for match in pattern.finditer(input_string):
+            mention = mentions[match.group(1).lower()]
+            parts.append(super()._format_to_linkedin_little_text(input_string[position:match.start()]))
+            parts.append("@[%s](urn:li:organization:%s)" % (
+                super()._format_to_linkedin_little_text(mention.name), mention.linkedin_organization_id))
+            position = match.end()
+        parts.append(super()._format_to_linkedin_little_text(input_string[position:]))
+        return "".join(parts)
+
+    # ------------------------------------------------------------------
     # Retries
     # ------------------------------------------------------------------
 

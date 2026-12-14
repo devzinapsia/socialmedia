@@ -1,7 +1,7 @@
 {
     "name": "Social LinkedIn extended",
-    "summary": "First comment on LinkedIn posts, instant and scheduled, with diagnostics",
-    "version": "19.0.1.0.1",
+    "summary": "First comment and page mentions on LinkedIn posts, with diagnostics",
+    "version": "19.0.1.0.2",
     "category": "Marketing/Social Marketing",
     "license": "AGPL-3",
     "author": "Zinapsia",
@@ -19,6 +19,7 @@
         "views/social_account_views.xml",
         "views/social_post_views.xml",
         "views/utm_campaign_views.xml",
+        "views/social_linkedin_mention_views.xml",
     ],
     "auto_install": False,
     "application": False,

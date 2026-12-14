@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="social_linkedin_mention_view_list" model="ir.ui.view">
+        <field name="name">social.linkedin.mention.view.list</field>
+        <field name="model">social.linkedin.mention</field>
+        <field name="arch" type="xml">
+            <list string="LinkedIn mentions">
+                <field name="keyword"/>
+                <field name="name"/>
+                <field name="linkedin_organization_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="social_linkedin_mention_view_form" model="ir.ui.view">
+        <field name="name">social.linkedin.mention.view.form</field>
+        <field name="model">social.linkedin.mention</field>
+        <field name="arch" type="xml">
+            <form string="LinkedIn mention">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="keyword" placeholder="e.g. Odoo"/>
+                            <field name="name" placeholder="e.g. Odoo"/>
+                            <field name="linkedin_organization_id" placeholder="e.g. 1234567"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="social_linkedin_mention_view_search" model="ir.ui.view">
+        <field name="name">social.linkedin.mention.view.search</field>
+        <field name="model">social.linkedin.mention</field>
+        <field name="arch" type="xml">
+            <search string="LinkedIn mentions">
+                <field name="keyword" filter_domain="['|', ('keyword', 'ilike', self), ('name', 'ilike', self)]"/>
+                <field name="linkedin_organization_id"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_social_linkedin_mention" model="ir.actions.act_window">
+        <field name="name">LinkedIn mentions</field>
+        <field name="res_model">social.linkedin.mention</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="social_linkedin_mention_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a LinkedIn page to mention in your posts
+            </p>
+            <p>
+                Write "@" followed by its keyword in a post (e.g. "@Odoo"): when the post is
+                published on LinkedIn, the page is mentioned with a link.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_social_linkedin_mention"
+        name="LinkedIn mentions"
+        parent="social.menu_social_configuration"
+        action="action_social_linkedin_mention"
+        groups="social.group_social_manager"
+        sequence="45"/>
+</odoo>

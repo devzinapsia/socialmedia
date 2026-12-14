@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-11 19:53+0000\n"
-"PO-Revision-Date: 2026-11-11 19:53+0000\n"
+"POT-Creation-Date: 2026-12-14 11:51+0000\n"
+"PO-Revision-Date: 2026-12-14 11:51+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -75,6 +75,27 @@ msgid "Account: %(name)s (id %(id)s)"
 msgstr ""
 
 #. module: social_linkedin_extended
+#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_mention__active
+msgid "Active"
+msgstr ""
+
+#. module: social_linkedin_extended
+#: model_terms:ir.actions.act_window,help:social_linkedin_extended.action_social_linkedin_mention
+msgid "Add a LinkedIn page to mention in your posts"
+msgstr ""
+
+#. module: social_linkedin_extended
+#: model:ir.model.constraint,message:social_linkedin_extended.constraint_social_linkedin_mention_keyword_unique
+msgid "Another active LinkedIn mention already uses this keyword."
+msgstr ""
+
+#. module: social_linkedin_extended
+#: model_terms:ir.ui.view,arch_db:social_linkedin_extended.social_linkedin_mention_view_form
+#: model_terms:ir.ui.view,arch_db:social_linkedin_extended.social_linkedin_mention_view_search
+msgid "Archived"
+msgstr ""
+
+#. module: social_linkedin_extended
 #: model_terms:ir.ui.view,arch_db:social_linkedin_extended.social_post_view_form_inherit_linkedin_extended
 msgid "Attempts"
 msgstr ""
@@ -120,11 +141,13 @@ msgstr ""
 
 #. module: social_linkedin_extended
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_comment_test__create_uid
+#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_mention__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: social_linkedin_extended
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_comment_test__create_date
+#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_mention__create_date
 msgid "Created on"
 msgstr ""
 
@@ -147,6 +170,7 @@ msgstr ""
 #. module: social_linkedin_extended
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_account__display_name
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_comment_test__display_name
+#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_mention__display_name
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_live_post__display_name
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_post__display_name
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_utm_campaign__display_name
@@ -214,6 +238,7 @@ msgstr ""
 #. module: social_linkedin_extended
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_account__id
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_comment_test__id
+#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_mention__id
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_live_post__id
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_post__id
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_utm_campaign__id
@@ -228,12 +253,19 @@ msgid ""
 msgstr ""
 
 #. module: social_linkedin_extended
+#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_mention__keyword
+msgid "Keyword"
+msgstr ""
+
+#. module: social_linkedin_extended
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_comment_test__write_uid
+#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_mention__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: social_linkedin_extended
 #: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_comment_test__write_date
+#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_mention__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -355,6 +387,20 @@ msgid "LinkedIn first comments"
 msgstr ""
 
 #. module: social_linkedin_extended
+#: model:ir.model,name:social_linkedin_extended.model_social_linkedin_mention
+#: model_terms:ir.ui.view,arch_db:social_linkedin_extended.social_linkedin_mention_view_form
+msgid "LinkedIn mention"
+msgstr ""
+
+#. module: social_linkedin_extended
+#: model:ir.actions.act_window,name:social_linkedin_extended.action_social_linkedin_mention
+#: model:ir.ui.menu,name:social_linkedin_extended.menu_social_linkedin_mention
+#: model_terms:ir.ui.view,arch_db:social_linkedin_extended.social_linkedin_mention_view_list
+#: model_terms:ir.ui.view,arch_db:social_linkedin_extended.social_linkedin_mention_view_search
+msgid "LinkedIn mentions"
+msgstr ""
+
+#. module: social_linkedin_extended
 #. odoo-python
 #: code:addons/social_linkedin_extended/wizard/social_linkedin_comment_test.py:0
 msgid ""
@@ -362,6 +408,16 @@ msgid ""
 " secret: possible only when the account was connected with your own LinkedIn"
 " app (Social Marketing > Configuration > Settings > Use your own LinkedIn "
 "Account). The comment test below is the real check."
+msgstr ""
+
+#. module: social_linkedin_extended
+#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_mention__linkedin_organization_id
+msgid "LinkedIn organization ID"
+msgstr ""
+
+#. module: social_linkedin_extended
+#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_linkedin_mention__name
+msgid "LinkedIn page name"
 msgstr ""
 
 #. module: social_linkedin_extended
@@ -393,6 +449,14 @@ msgid ""
 msgstr ""
 
 #. module: social_linkedin_extended
+#: model:ir.model.fields,help:social_linkedin_extended.field_social_linkedin_mention__name
+msgid ""
+"Name of the page exactly as shown on LinkedIn, with the same upper and lower"
+" case. LinkedIn only links the mention when this name matches the full name "
+"of the page: otherwise the text is shown without a link."
+msgstr ""
+
+#. module: social_linkedin_extended
 #. odoo-python
 #: code:addons/social_linkedin_extended/wizard/social_linkedin_comment_test.py:0
 msgid "No"
@@ -410,6 +474,17 @@ msgid ""
 "Not possible: LinkedIn did not return the id of the comment. A comment was "
 "probably created: check the post and delete the test comment by hand on "
 "LinkedIn."
+msgstr ""
+
+#. module: social_linkedin_extended
+#: model:ir.model.fields,help:social_linkedin_extended.field_social_linkedin_mention__linkedin_organization_id
+msgid ""
+"Number that identifies the page on LinkedIn. For a page you administer, it "
+"is in the URL of its admin view (linkedin.com/company/<ID>/admin). For "
+"another page, mention it once from LinkedIn in a post of your page: the Feed"
+" of Odoo then shows that post with \"@[Name](urn:li:organization:<ID>)\". "
+"The admin URL, the URN or that whole mention can be pasted as is: only the "
+"number is kept."
 msgstr ""
 
 #. module: social_linkedin_extended
@@ -691,6 +766,12 @@ msgstr ""
 
 #. module: social_linkedin_extended
 #. odoo-python
+#: code:addons/social_linkedin_extended/models/social_linkedin_mention.py:0
+msgid "The LinkedIn organization ID must be a number (found \"%(value)s\")."
+msgstr ""
+
+#. module: social_linkedin_extended
+#. odoo-python
 #: code:addons/social_linkedin_extended/models/social_live_post.py:0
 msgid ""
 "The comment is too long once its links are tracked: %(length)s characters "
@@ -701,6 +782,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/social_linkedin_extended/models/social_live_post.py:0
 msgid "The comment text is empty."
+msgstr ""
+
+#. module: social_linkedin_extended
+#. odoo-python
+#: code:addons/social_linkedin_extended/models/social_linkedin_mention.py:0
+msgid ""
+"The keyword \"%(keyword)s\" can only contain letters and digits, without "
+"spaces."
 msgstr ""
 
 #. module: social_linkedin_extended
@@ -764,9 +853,33 @@ msgid "When the comment was posted, or when the last attempt was made."
 msgstr ""
 
 #. module: social_linkedin_extended
+#: model:ir.model.fields,help:social_linkedin_extended.field_social_linkedin_mention__keyword
+msgid ""
+"Word to write after \"@\" in a post to mention this page, e.g. \"Odoo\" for "
+"\"@Odoo\". Letters and digits only, not case sensitive."
+msgstr ""
+
+#. module: social_linkedin_extended
+#: model_terms:ir.actions.act_window,help:social_linkedin_extended.action_social_linkedin_mention
+msgid ""
+"Write \"@\" followed by its keyword in a post (e.g. \"@Odoo\"): when the post is\n"
+"                published on LinkedIn, the page is mentioned with a link."
+msgstr ""
+
+#. module: social_linkedin_extended
 #. odoo-python
 #: code:addons/social_linkedin_extended/wizard/social_linkedin_comment_test.py:0
 msgid "Yes"
+msgstr ""
+
+#. module: social_linkedin_extended
+#: model_terms:ir.ui.view,arch_db:social_linkedin_extended.social_linkedin_mention_view_form
+msgid "e.g. 1234567"
+msgstr ""
+
+#. module: social_linkedin_extended
+#: model_terms:ir.ui.view,arch_db:social_linkedin_extended.social_linkedin_mention_view_form
+msgid "e.g. Odoo"
 msgstr ""
 
 #. module: social_linkedin_extended

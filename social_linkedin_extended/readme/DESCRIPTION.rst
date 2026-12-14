@@ -57,6 +57,24 @@ A *Test LinkedIn comment* action on LinkedIn accounts checks whether the page
 can comment through the LinkedIn API: it creates and then deletes a real test
 comment, and gives a report (see *Usage*).
 
+Mentions of LinkedIn pages
+--------------------------
+
+A catalog of LinkedIn pages (*Social Marketing > Configuration > LinkedIn
+mentions*) gives each page a keyword. Writing ``@`` followed by a keyword in a
+post (e.g. ``@Odoo``) mentions that page when the post is published on
+LinkedIn: the page name is shown with a link to the page, as when mentioning
+it from LinkedIn.
+
+- The keyword is not case sensitive (``@odoo`` works too) and must be a whole
+  word: an email address (``sales@odoo.com``) or a longer word (``@OdooX``) is
+  not converted.
+- A ``@`` word that is not in the catalog stays plain text, as without this
+  module. With an empty catalog, the text sent to LinkedIn is exactly the one
+  of the core.
+- The catalog is shared by every company. Social Marketing users can read it,
+  only managers can change it.
+
 Technical notes
 ---------------
 
@@ -85,7 +103,14 @@ Limitations
 
 - Plain text only: no image in the comment, and ``@mentions`` or ``#hashtags``
   written in the comment are not turned into LinkedIn mentions (they stay plain
-  text).
+  text). Mentions of the catalog only apply to the text of the post.
+- Mentions: LinkedIn pages only, not people (the LinkedIn API gives no way to
+  find the identifier of a person). LinkedIn only links a mention when the
+  page name of the catalog is exactly the full name of the page, with the same
+  upper and lower case; otherwise it shows the text without a link and gives
+  no error. The preview of the post in Odoo still shows ``@keyword``, and the
+  *Feed* of Odoo shows the mentions of published posts as LinkedIn returns
+  them: ``@[Name](urn:li:organization:<ID>)``.
 - 1000 characters at most, tracked links included. The LinkedIn API does not
   document a limit for comments; the lowest figure given by LinkedIn help pages
   is used.
