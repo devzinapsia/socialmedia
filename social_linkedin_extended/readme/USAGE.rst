@@ -2,7 +2,8 @@ Adding a first comment to a post
 --------------------------------
 
 #. Create a post in *Social Marketing* and select at least one LinkedIn
-   account: the *LinkedIn first comment* field appears.
+   account: the *LinkedIn first comment* field appears. When the post is split
+   per network, it is the *Scheduled first comment* of the *LinkedIn* tab.
 #. Write the comment (plain text, 1000 characters at most), e.g.
    ``Read the full article: https://www.example.com/article``. If the campaign
    of the post has a default first comment, it is pre-filled and can be edited.

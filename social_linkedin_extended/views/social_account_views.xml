@@ -5,6 +5,16 @@
         <field name="model">social.account</field>
         <field name="inherit_id" ref="social.social_account_view_form"/>
         <field name="arch" type="xml">
+            <!-- The core hides the whole header without livechat: LinkedIn has none -->
+            <xpath expr="//header" position="attributes">
+                <attribute name="invisible" add="media_type != 'linkedin'" separator=" and "/>
+            </xpath>
+            <xpath expr="//button[@name='action_register_webhook']" position="attributes">
+                <attribute name="invisible">not has_livechat</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_delete_webhook']" position="attributes">
+                <attribute name="invisible">not has_livechat</attribute>
+            </xpath>
             <xpath expr="//header" position="inside">
                 <field name="media_type" invisible="1"/>
                 <button name="action_open_linkedin_comment_test" type="object" string="Test LinkedIn comment"

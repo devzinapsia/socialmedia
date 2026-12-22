@@ -97,8 +97,7 @@ class SocialLinkedinExtendedCase(SocialCase):
         cls.social_accounts[0].linkedin_account_urn = "urn:li:organization:111"
         cls.social_accounts[1].linkedin_account_urn = "urn:li:organization:222"
         cls.account = cls.social_accounts[0]
-        cls.env["ir.config_parameter"].sudo().set_param(
-            "social_linkedin_extended.api_version", "202610")
+        cls.env["ir.config_parameter"].sudo().set_str("social_linkedin_extended.api_version", "202610")
 
     @classmethod
     def _get_social_media(cls):

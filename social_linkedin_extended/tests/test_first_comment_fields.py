@@ -25,7 +25,8 @@ class TestFirstCommentFields(SocialLinkedinExtendedCase):
 
     def _new_post(self, **values):
         return self.env["social.post"].with_user(self.social_user).create({
-            "message": "Hello", "account_ids": [(6, 0, self.social_accounts.ids)], **values})
+            "message": "Hello", "account_ids": [(6, 0, self.social_accounts.ids)],
+            "is_split_per_media": False, **values})
 
     def test_prefilled_from_campaign(self):
         post = self._new_post(utm_campaign_id=self.campaign.id)

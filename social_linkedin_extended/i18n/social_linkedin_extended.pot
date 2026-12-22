@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0+e\n"
+"Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-14 11:51+0000\n"
 "PO-Revision-Date: 2026-12-14 11:51+0000\n"
@@ -364,7 +364,6 @@ msgid "LinkedIn error: %(error)s"
 msgstr ""
 
 #. module: social_linkedin_extended
-#: model:ir.model.fields,field_description:social_linkedin_extended.field_social_post__linkedin_first_comment
 #: model_terms:ir.ui.view,arch_db:social_linkedin_extended.social_post_view_form_inherit_linkedin_extended
 msgid "LinkedIn first comment"
 msgstr ""
@@ -508,13 +507,6 @@ msgstr ""
 #. module: social_linkedin_extended
 #: model:ir.model.fields.selection,name:social_linkedin_extended.selection__social_live_post__linkedin_comment_state__pending
 msgid "Pending"
-msgstr ""
-
-#. module: social_linkedin_extended
-#: model:ir.model.fields,help:social_linkedin_extended.field_social_post__linkedin_first_comment
-msgid ""
-"Plain text posted as a comment by the same LinkedIn page right after the "
-"post is published on it (e.g. to share a link outside the body of the post)."
 msgstr ""
 
 #. module: social_linkedin_extended

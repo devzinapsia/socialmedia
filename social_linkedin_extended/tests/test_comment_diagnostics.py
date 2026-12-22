@@ -165,7 +165,7 @@ class TestCommentDiagnostics(SocialLinkedinExtendedCase):
         self.assertIn("Result: LinkedIn could not be reached", wizard.report)
 
     def test_secrets_never_in_report_or_logs(self):
-        self.env["ir.config_parameter"].sudo().set_param("social.linkedin_client_secret", CLIENT_SECRET)
+        self.env["ir.config_parameter"].sudo().set_str("social.linkedin_client_secret", CLIENT_SECRET)
         wizard = self._open_wizard()
         wizard.post_urn = POST_URN
         echoed = (f"Invalid header Authorization: Bearer {ACCESS_TOKEN}; access_token={ACCESS_TOKEN}; "
@@ -183,9 +183,9 @@ class TestCommentDiagnostics(SocialLinkedinExtendedCase):
 
     def test_introspection_with_own_linkedin_app(self):
         config = self.env["ir.config_parameter"].sudo()
-        config.set_param("social.linkedin_use_own_account", "True")
-        config.set_param("social.linkedin_app_id", "my-app-id")
-        config.set_param("social.linkedin_client_secret", CLIENT_SECRET)
+        config.set_bool("social.linkedin_use_own_account", True)
+        config.set_str("social.linkedin_app_id", "my-app-id")
+        config.set_str("social.linkedin_client_secret", CLIENT_SECRET)
         wizard = self._open_wizard()
         wizard.post_urn = POST_URN
         api, report = self._run(wizard, {1: (200, {
@@ -205,19 +205,29 @@ class TestCommentDiagnostics(SocialLinkedinExtendedCase):
         self.assertNotIn(CLIENT_SECRET, report)
         self.assertNotIn(ACCESS_TOKEN, report)
 
+    def test_no_introspection_with_the_app_of_odoo(self):
+        config = self.env["ir.config_parameter"].sudo()
+        config.set_bool("social.linkedin_use_own_account", False)
+        config.set_str("social.linkedin_app_id", "my-app-id")
+        config.set_str("social.linkedin_client_secret", CLIENT_SECRET)
+        wizard = self._open_wizard()
+        wizard.post_urn = POST_URN
+        api, _report = self._run(wizard, {})
+        self.assertFalse(api.calls_to("introspectToken", "POST"))
+
     def test_api_version_parameter(self):
         config = self.env["ir.config_parameter"].sudo()
         core_version = self.account._linkedin_extended_core_api_version()
         self.assertTrue(core_version)
         self.assertEqual(self.account._linkedin_extended_api_version(), "202610")
-        config.set_param("social_linkedin_extended.api_version", " 202701 ")
+        config.set_str("social_linkedin_extended.api_version", " 202701 ")
         self.assertEqual(self.account._linkedin_extended_headers()["LinkedIn-Version"], "202701")
         self.assertEqual(self.account._linkedin_bearer_headers()["LinkedIn-Version"], core_version,
                          "The core calls keep their own version")
         with self.assertLogs("odoo.addons.social_linkedin_extended", level="WARNING"):
-            config.set_param("social_linkedin_extended.api_version", "latest")
+            config.set_str("social_linkedin_extended.api_version", "latest")
             self.assertEqual(self.account._linkedin_extended_api_version(), core_version)
-        config.set_param("social_linkedin_extended.api_version", False)
+        config.set_str("social_linkedin_extended.api_version", "")
         self.assertEqual(self.account._linkedin_extended_api_version(), core_version)
 
     def test_invalid_post_urn(self):

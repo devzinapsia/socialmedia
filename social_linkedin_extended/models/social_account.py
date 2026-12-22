@@ -120,7 +120,7 @@ class SocialAccount(models.Model):
         Read from the system parameter; falls back to the version of the core
         when the parameter is missing or not a YYYYMM value.
         """
-        value = (self.env["ir.config_parameter"].sudo().get_param(API_VERSION_PARAM) or "").strip()
+        value = (self.env["ir.config_parameter"].sudo().get_str(API_VERSION_PARAM) or "").strip()
         if API_VERSION_PATTERN.match(value):
             return value
         if value:
@@ -141,7 +141,7 @@ class SocialAccount(models.Model):
     def _linkedin_extended_sanitize(self, text):
         """Remove every secret from a text coming from LinkedIn or from an exception, and cut it."""
         text = str(text or "")
-        client_secret = self.env["ir.config_parameter"].sudo().get_param("social.linkedin_client_secret")
+        client_secret = self.env["ir.config_parameter"].sudo().get_str("social.linkedin_client_secret")
         secrets = [secret for secret in (*self.sudo().mapped("linkedin_access_token"), client_secret) if secret]
         for secret in secrets:
             text = text.replace(secret, SECRET_MASK)
@@ -250,15 +250,15 @@ class SocialAccount(models.Model):
         """
         self.ensure_one()
         config = self.env["ir.config_parameter"].sudo()
-        app_id = config.get_param("social.linkedin_app_id")
-        client_secret = config.get_param("social.linkedin_client_secret")
-        if not (config.get_param("social.linkedin_use_own_account") and app_id and client_secret):
+        app_id = config.get_str("social.linkedin_app_id")
+        client_secret = config.get_str("social.linkedin_client_secret")
+        if not (config.get_bool("social.linkedin_use_own_account") and app_id and client_secret):
             return None
         start = time.monotonic()
         try:
             response = requests.request(
                 "POST", INTROSPECT_TOKEN_URL,
-                data={"client_id": app_id, "client_secret": client_secret, "token": self.linkedin_access_token},
+                data={"client_id": app_id, "client_secret": client_secret, "token": self._get_linkedin_access_token()},
                 timeout=REQUEST_TIMEOUT)
         except requests.exceptions.RequestException as error:
             return {

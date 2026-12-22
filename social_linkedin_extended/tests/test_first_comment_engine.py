@@ -32,6 +32,7 @@ class TestFirstCommentEngine(SocialLinkedinExtendedCase):
     def _new_post(self, accounts=None, comment=COMMENT, **values):
         return self.env["social.post"].create({
             "message": "A post without images",
+            "is_split_per_media": False,
             "account_ids": [(6, 0, (accounts or self.social_accounts).ids)],
             "utm_campaign_id": self.campaign.id,
             "linkedin_first_comment": comment,
@@ -84,12 +85,13 @@ class TestFirstCommentEngine(SocialLinkedinExtendedCase):
         self.assertNotIn("https://example.com/article", text)
         tracker = self.env["link.tracker"].search([("url", "=", "https://example.com/article")])
         self.assertEqual(tracker.campaign_id, self.campaign)
-        self.assertEqual(tracker.source_id, post.source_id)
+        self.assertEqual(tracker.utm_reference, post)
 
     def test_scheduled_post(self):
         scheduled_date = fields.Datetime.now() + timedelta(hours=1)
-        post = self._new_post(post_method="scheduled", scheduled_date=scheduled_date)
-        post.action_schedule()
+        post = self._new_post(scheduled_date=scheduled_date)
+        post.action_add_to_queue()
+        self.assertEqual(post.state, "scheduled")
         with freeze_time(scheduled_date + timedelta(minutes=1)), self.mock_linkedin_api() as api:
             self.env["social.post"]._cron_publish_scheduled()
         self._assert_comments_posted(post, api)

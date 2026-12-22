@@ -1,6 +1,8 @@
 Extends the LinkedIn integration of Odoo Social Marketing (technical module
 ``social_linkedin``).
 
+This version of the module is for Odoo 20.0.
+
 First comment on LinkedIn posts
 -------------------------------
 
@@ -21,6 +23,13 @@ comment instead of in the body of the post.
 - A campaign can hold a *Default first comment for LinkedIn*, pre-filled on its
   posts that target a LinkedIn account while their first comment is empty
   (it can then be edited on each post).
+- Odoo 20 has a first comment of its own, posted once, without status nor retry
+  and hiding its errors. This module uses the same field on LinkedIn and posts
+  the comment instead of Odoo, only once. The *Scheduled first comment* common to
+  every social media, when filled in, is also the one of LinkedIn; the default
+  comment of the campaign only goes to LinkedIn.
+- When an account has its own date in the post, its comment waits for it. If its
+  publication is cancelled, so is its comment.
 - Posts without a first comment, and accounts of other social media, keep the
   standard behavior: no call is made.
 
@@ -72,6 +81,8 @@ it from LinkedIn.
 - A ``@`` word that is not in the catalog stays plain text, as without this
   module. With an empty catalog, the text sent to LinkedIn is exactly the one
   of the core.
+- Odoo 20 can also search for a page or a person while writing a post split per
+  network. A mention chosen that way wins over the catalog.
 - The catalog is shared by every company. Social Marketing users can read it,
   only managers can change it.
 
@@ -91,9 +102,10 @@ Difference with the X module
 on the other.
 
 - On X, the extra content of a post is a thread and a campaign reply (fixed text
-  of the campaign followed by a URL set on each post); a free first comment
-  only exists for X Articles. Here, every LinkedIn post can have a free first
-  comment, with a default text per campaign.
+  of the campaign followed by a URL set on each post); the free first comment
+  of the posts is the one of Odoo, and X Articles have their own. Here, the first
+  comment of every LinkedIn post has a status, retries and a default text per
+  campaign.
 - On X, failed follow-up posts and Article comments are retried by hand only.
   Here, temporary errors are also retried automatically by a scheduled action,
   and a retry first checks on LinkedIn that the comment does not exist yet.
@@ -104,8 +116,7 @@ Limitations
 - Plain text only: no image in the comment, and ``@mentions`` or ``#hashtags``
   written in the comment are not turned into LinkedIn mentions (they stay plain
   text). Mentions of the catalog only apply to the text of the post.
-- Mentions: LinkedIn pages only, not people (the LinkedIn API gives no way to
-  find the identifier of a person). LinkedIn only links a mention when the
+- Mentions of the catalog: LinkedIn pages only, not people. LinkedIn only links a mention when the
   page name of the catalog is exactly the full name of the page, with the same
   upper and lower case; otherwise it shows the text without a link and gives
   no error. The preview of the post in Odoo still shows ``@keyword``, and the
@@ -114,8 +125,9 @@ Limitations
 - 1000 characters at most, tracked links included. The LinkedIn API does not
   document a limit for comments; the lowest figure given by LinkedIn help pages
   is used.
-- The comment is posted as the LinkedIn page of the account (the core only
-  connects organization pages, not personal profiles).
+- The comment is posted as the LinkedIn page of the account. Odoo 20 can also
+  connect personal profiles: not tested with this module, and LinkedIn may refuse
+  the check made before a retry.
 - Only for posts published from Odoo. Once posted, the comment is not edited
   nor deleted from Odoo.
 - Not tested yet against LinkedIn: how LinkedIn answers when a post published a

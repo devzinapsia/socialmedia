@@ -1,3 +1,4 @@
+import json
 import logging
 
 from psycopg2 import errors as pg_errors
@@ -7,6 +8,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import SQL
 
 from .social_post import LINKEDIN_FIRST_COMMENT_MAX_LENGTH
+from .social_stream_post import SKIP_CORE_FIRST_COMMENT
 
 _logger = logging.getLogger(__name__)
 
@@ -75,12 +77,21 @@ class SocialLivePost(models.Model):
 
     def _post_linkedin(self):
         # Same hook for an instant post, a scheduled post (cron) and the "Retry"
-        # of the core: right after the post is published on each account
-        super()._post_linkedin()
+        # of the core: right after the post is published on each account.
+        # The core also posts the first comment, without status nor retry, and hides
+        # its errors: skipped, the comment would be posted twice
+        self._prepare_linkedin_first_comment()  # posts created before this module was installed
+        super(SocialLivePost, self.with_context(**{SKIP_CORE_FIRST_COMMENT: True}))._post_linkedin()
         self.filtered(
             lambda live_post: live_post.state == "posted" and live_post.linkedin_post_id
             and live_post.linkedin_comment_state == "pending"
         )._linkedin_publish_first_comment(lookup_first=False)
+
+    def action_cancel(self):
+        super().action_cancel()
+        # The post will not be published: its comment is not pending anymore
+        self.filtered(lambda live_post: live_post.linkedin_comment_state == "pending").write({
+            "linkedin_comment_state": "none"})
 
     # ------------------------------------------------------------------
     # Mentions
@@ -90,15 +101,20 @@ class SocialLivePost(models.Model):
         """Turn "@<keyword>" of the LinkedIn mentions catalog into mentions of their page.
 
         The rest of the text is escaped by the core, exactly as without mentions.
+        A mention selected in the editor of the core wins over the catalog.
         Only used for the text of the post: the first comment is sent as is.
         """
         # sudo: a Social Marketing user (not manager) publishing a post must read the catalog
         pattern, mentions = self.env["social.linkedin.mention"].sudo()._linkedin_mention_lookup()
         if not pattern or not input_string:
             return super()._format_to_linkedin_little_text(input_string)
+        core_mentions = tuple(
+            f"@{name}" for name in json.loads(self.post_id.social_post_mentions or "{}").get("linkedin") or {})
         parts = []
         position = 0
         for match in pattern.finditer(input_string):
+            if core_mentions and input_string.startswith(core_mentions, match.start()):
+                continue
             mention = mentions[match.group(1).lower()]
             parts.append(super()._format_to_linkedin_little_text(input_string[position:match.start()]))
             parts.append("@[%s](urn:li:organization:%s)" % (

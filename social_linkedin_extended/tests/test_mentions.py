@@ -50,14 +50,14 @@ class TestMentions(SocialLinkedinExtendedCase):
     def test_rest_of_text_escaped_as_core(self):
         self.assertEqual(
             self._format("(new) @Odoo_app [beta] #odoo @Unknown"),
-            "\\(new\\) \\@Odoo\\_app \\[beta\\] \\#odoo \\@Unknown")
+            "\\(new\\) @Odoo\\_app \\[beta\\] \\#odoo @Unknown")
         self.assertEqual(self._format("Hi @Odoo, see (this)."),
                          "Hi @[Odoo](urn:li:organization:1234567), see \\(this\\).")
 
     def test_whole_words_only(self):
-        self.assertEqual(self._format("Write to sales@odoo.com"), "Write to sales\\@odoo.com")
-        self.assertEqual(self._format("@OdooX and @Odoo2"), "\\@OdooX and \\@Odoo2")
-        self.assertEqual(self._format("@@Odoo"), "\\@\\@Odoo")
+        self.assertEqual(self._format("Write to sales@odoo.com"), "Write to sales@odoo.com")
+        self.assertEqual(self._format("@OdooX and @Odoo2"), "@OdooX and @Odoo2")
+        self.assertEqual(self._format("@@Odoo"), "@@Odoo")
         for text in ("@Odoo.", "@Odoo!", "@Odoo\n", "(@Odoo)", "@Odoo's"):
             self.assertIn("@[Odoo](urn:li:organization:1234567)", self._format(text), text)
 
@@ -73,12 +73,12 @@ class TestMentions(SocialLinkedinExtendedCase):
 
     def test_archived_mention_ignored(self):
         self.odoo.action_archive()
-        self.assertEqual(self._format("@Odoo"), "\\@Odoo")
+        self.assertEqual(self._format("@Odoo"), "@Odoo")
 
     def test_empty_catalog_same_as_core(self):
         self.Mention.search([]).unlink()
         text = "Hi @Odoo (test) [x] _y_ #z"
-        self.assertEqual(self._format(text), "Hi \\@Odoo \\(test\\) \\[x\\] \\_y\\_ \\#z")
+        self.assertEqual(self._format(text), "Hi @Odoo \\(test\\) \\[x\\] \\_y\\_ \\#z")
         self.assertEqual(self._format(""), "")
 
     # ------------------------------------------------------------------

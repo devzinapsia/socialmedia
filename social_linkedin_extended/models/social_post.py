@@ -10,33 +10,38 @@ LINKEDIN_FIRST_COMMENT_MAX_LENGTH = 1000
 class SocialPost(models.Model):
     _inherit = "social.post"
 
-    linkedin_first_comment = fields.Text(
-        string="LinkedIn first comment",
-        compute="_compute_linkedin_first_comment", store=True, readonly=False, copy=True,
-        help="Plain text posted as a comment by the same LinkedIn page right after the post is "
-        "published on it (e.g. to share a link outside the body of the post).",
-    )
     linkedin_comment_live_post_ids = fields.One2many(
         "social.live.post", string="LinkedIn first comments",
         compute="_compute_linkedin_comment_live_post_ids",
         help="Posts by LinkedIn account with the status of their first comment.",
     )
 
-    @api.depends("utm_campaign_id", "has_linkedin_account")
-    def _compute_linkedin_first_comment(self):
-        """Pre-fill an empty first comment with the default comment of the campaign.
+    def _compute_first_comment_by_media(self):
+        """The first comment common to every media wins, then the one written for LinkedIn, then the campaign."""
+        super()._compute_first_comment_by_media()
+        self._prefill_linkedin_first_comment()
 
-        A first comment already written (or edited) is never replaced. No check on
-        the state of the post: the computation is delayed, a post created and
-        published in the same transaction would lose its comment (the campaign is
-        read-only in the form once the post is published anyway).
+    @api.onchange("utm_campaign_id", "account_ids")
+    def _onchange_prefill_linkedin_first_comment(self):
+        self._prefill_linkedin_first_comment()
+
+    def write(self, vals):
+        result = super().write(vals)
+        if {"utm_campaign_id", "account_ids"} & set(vals) and "linkedin_first_comment" not in vals:
+            self._prefill_linkedin_first_comment()
+        return result
+
+    def _prefill_linkedin_first_comment(self):
+        """Pre-fill an empty LinkedIn first comment with the default comment of the campaign.
+
+        A first comment already written (or edited) is never replaced. The campaign
+        and the accounts are not dependencies of the compute of the core: it also
+        fills the first comment of the other media, which must not change with them.
         """
         for post in self:
             template = post.utm_campaign_id.sudo().linkedin_first_comment_template
-            if not post.linkedin_first_comment and template and post.has_linkedin_account:
+            if template and post.has_linkedin_account and not post.linkedin_first_comment:
                 post.linkedin_first_comment = template
-            else:
-                post.linkedin_first_comment = post.linkedin_first_comment
 
     @api.depends("live_post_ids.linkedin_comment_state")
     def _compute_linkedin_comment_live_post_ids(self):
@@ -45,9 +50,10 @@ class SocialPost(models.Model):
                 lambda live_post: live_post.media_type == "linkedin"
                 and live_post.linkedin_comment_state not in (False, "none"))
 
-    @api.constrains("linkedin_first_comment")
+    @api.constrains("linkedin_first_comment", "first_comment", "account_ids")
     def _check_linkedin_first_comment(self):
-        for post in self.filtered("linkedin_first_comment"):
+        # The core copies the comment common to every media, even without a LinkedIn account
+        for post in self.filtered(lambda post: post.has_linkedin_account and post.linkedin_first_comment):
             if not post.linkedin_first_comment.strip():
                 raise ValidationError(_("The LinkedIn first comment cannot be empty or contain only spaces."))
             if len(post.linkedin_first_comment) > LINKEDIN_FIRST_COMMENT_MAX_LENGTH:

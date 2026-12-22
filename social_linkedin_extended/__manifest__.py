@@ -1,7 +1,7 @@
 {
     "name": "Social LinkedIn extended",
     "summary": "First comment and page mentions on LinkedIn posts, with diagnostics",
-    "version": "19.0.1.0.2",
+    "version": "20.0.1.0.2",
     "category": "Marketing/Social Marketing",
     "license": "AGPL-3",
     "author": "Zinapsia",
@@ -12,7 +12,6 @@
         "utm",
     ],
     "data": [
-        "security/ir.model.access.csv",
         "data/ir_config_parameter_data.xml",
         "data/ir_cron_data.xml",
         "wizard/social_linkedin_comment_test_views.xml",
@@ -20,6 +19,7 @@
         "views/social_post_views.xml",
         "views/utm_campaign_views.xml",
         "views/social_linkedin_mention_views.xml",
+        "security/ir.access.csv",
     ],
     "auto_install": False,
     "application": False,

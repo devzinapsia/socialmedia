@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_social_linkedin_comment_test_manager,social.linkedin.comment.test.manager,social.linkedin.comment.test,social.group_social_manager,crud,
+access_social_linkedin_mention_user,social.linkedin.mention.user,social.linkedin.mention,social.group_social_user,r,
+access_social_linkedin_mention_manager,social.linkedin.mention.manager,social.linkedin.mention,social.group_social_manager,crud,
