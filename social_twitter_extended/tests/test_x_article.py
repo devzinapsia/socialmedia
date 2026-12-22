@@ -3,13 +3,14 @@ from unittest.mock import patch
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 from .common import SocialTwitterExtendedCase
 
 # 1x1 transparent PNG
-PNG_1PX = (
+PNG_1PX = BinaryBytes(base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
-)
+))
 
 
 @tagged("post_install", "-at_install")
@@ -190,7 +191,7 @@ class TestXArticle(SocialTwitterExtendedCase):
         with self.mock_x_api() as api:
             article.action_publish()
         init, append = api.calls[0], api.calls[1]
-        image_bytes = base64.b64decode(article.cover_image)
+        image_bytes = article.cover_image.content
         self.assertEqual(init["json"]["media_type"], "image/png")
         self.assertEqual(init["json"]["total_bytes"], len(image_bytes))
         self.assertEqual(append["files"]["media"], image_bytes)
@@ -240,6 +241,9 @@ class TestXArticle(SocialTwitterExtendedCase):
         self.assertFalse(api.calls)
         tracker = self.env["link.tracker"].search([("url", "=", "https://www.example.com/landing")])
         self.assertEqual(tracker.campaign_id, self.campaign)
+        self.assertEqual(tracker.medium_id, self.env.ref("utm.utm_medium_social_media"))
+        self.assertEqual(tracker.source_id, self.env.ref("utm.utm_source_twitter"))
+        self.assertEqual(tracker.utm_reference, article)
         self.assertEqual(reply_message, f"Learn more at: {tracker.short_url}")
 
     def test_publish_commits_the_comment_links_before_calling_x(self):

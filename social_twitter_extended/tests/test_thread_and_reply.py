@@ -35,7 +35,7 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
     def test_thread_two_lines_chains_three_posts(self):
         post = self._create_post(thread_lines=["Second", "Third"])
         with self.mock_x_api() as api:
-            post.action_post()
+            post.action_post_now()
         calls = api.tweet_calls
         self.assertEqual([call["json"]["text"] for call in calls], ["Main post", "Second", "Third"])
         self.assertEqual([self._reply_to(call) for call in calls], [None, "1001", "1002"])
@@ -49,7 +49,7 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
     def test_reply_without_thread_replies_to_main_post(self):
         post = self._create_post(reply_url="https://www.example.com/landing")
         with self.mock_x_api() as api:
-            post.action_post()
+            post.action_post_now()
         main, reply = api.tweet_calls
         self.assertEqual(self._reply_to(reply), "1001")
         self.assertTrue(reply["json"]["text"].startswith("Learn more at: "))
@@ -62,7 +62,7 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
     def test_reply_with_thread_replies_to_last_line(self):
         post = self._create_post(thread_lines=["Second", "Third"], reply_url="https://www.example.com")
         with self.mock_x_api() as api:
-            post.action_post()
+            post.action_post_now()
         calls = api.tweet_calls
         self.assertEqual(len(calls), 4)
         self.assertEqual(self._reply_to(calls[-1]), "1003")
@@ -73,14 +73,14 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
         for post in (self._create_post(reply_url="https://www.example.com", campaign=no_template),
                      self._create_post()):
             with self.mock_x_api() as api:
-                post.action_post()
+                post.action_post_now()
             self.assertEqual(len(api.tweet_calls), 1)
 
     def test_thread_line_failure_keeps_published_posts(self):
         post = self._create_post(thread_lines=["Second", "Third"], reply_url="https://www.example.com")
         error = '{"detail":"You are not allowed to create a Tweet with duplicate content."}'
         with self.mock_x_api(fail_on={3: error}) as api:
-            post.action_post()
+            post.action_post_now()
         # Main post and line 1 published, line 2 failed, nothing posted after it
         self.assertEqual(len(api.tweet_calls), 3)
         live_post = post.live_post_ids
@@ -93,7 +93,7 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
     def test_reply_failure_is_reported(self):
         post = self._create_post(reply_url="https://www.example.com")
         with self.mock_x_api(fail_on={2: "reply rejected"}):
-            post.action_post()
+            post.action_post_now()
         live_post = post.live_post_ids
         self.assertEqual(live_post.state, "failed")
         self.assertIn("campaign reply failed: reply rejected", live_post.failure_reason)
@@ -101,7 +101,7 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
     def test_main_post_failure_skips_follow_ups(self):
         post = self._create_post(thread_lines=["Second"], reply_url="https://www.example.com")
         with self.mock_x_api(fail_on={1: "main rejected"}) as api:
-            post.action_post()
+            post.action_post_now()
         self.assertEqual(len(api.tweet_calls), 1)
         self.assertEqual(post.live_post_ids.failure_reason, "main rejected")
 
@@ -109,10 +109,10 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
         too_long = "x" * (self.social_media.max_post_length + 1)
         post = self._create_post(thread_lines=["Second", too_long])
         with self.assertRaises(ValidationError):
-            post.action_schedule()
+            post.action_add_to_queue()
         self.social_account.is_pro_account = True
         with self.mock_x_api() as api:
-            post.action_post()
+            post.action_post_now()
         self.assertEqual(api.tweet_calls[-1]["json"]["text"], too_long)
 
     def test_follow_ups_prepared_when_live_post_is_created(self):
@@ -124,7 +124,7 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
         )
         live_post_model = self.env.registry["social.live.post"]
         with self.mock_x_api() as api, patch.object(live_post_model, "_post", lambda self: None):
-            post.action_post()
+            post.action_post_now()
         self.assertFalse(api.calls)
         live_post = post.live_post_ids
         self.assertEqual(live_post.state, "ready")
@@ -143,20 +143,20 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
     def test_no_follow_ups_without_thread_nor_reply(self):
         post = self._create_post()
         with self.mock_x_api():
-            post.action_post()
+            post.action_post_now()
         self.assertTrue(post.live_post_ids.twitter_follow_ups_prepared)
         self.assertFalse(post.live_post_ids.twitter_follow_up_ids)
 
     def test_follow_up_ids_are_stored(self):
         post = self._create_post(thread_lines=["Second"], reply_url="https://www.example.com")
         with self.mock_x_api():
-            post.action_post()
+            post.action_post_now()
         self.assertEqual(post.live_post_ids.twitter_follow_up_ids.mapped("twitter_tweet_id"), ["1002", "1003"])
 
     def test_retry_after_thread_failure_resumes_the_chain(self):
         post = self._create_post(thread_lines=["Second", "Third"], reply_url="https://www.example.com")
         with self.mock_x_api(fail_on={3: "line rejected"}):
-            post.action_post()
+            post.action_post_now()
         live_post = post.live_post_ids
         self.assertEqual(live_post.state, "failed")
 
@@ -178,7 +178,7 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
     def test_retry_after_reply_failure_posts_only_the_reply(self):
         post = self._create_post(thread_lines=["Second"], reply_url="https://www.example.com")
         with self.mock_x_api(fail_on={3: "reply rejected"}):
-            post.action_post()
+            post.action_post_now()
         live_post = post.live_post_ids
         self.assertEqual(live_post.state, "failed")
 
@@ -193,7 +193,7 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
     def test_retry_failing_again_reports_the_same_step(self):
         post = self._create_post(thread_lines=["Second", "Third"])
         with self.mock_x_api(fail_on={3: "line rejected"}):
-            post.action_post()
+            post.action_post_now()
         live_post = post.live_post_ids
         with self.mock_x_api(fail_on={1: "still rejected"}) as api:
             live_post.action_retry_post()
@@ -207,7 +207,7 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
         # previous behavior applies, everything is posted again from the main post
         post = self._create_post(thread_lines=["Second"])
         with self.mock_x_api(fail_on={2: "line rejected"}):
-            post.action_post()
+            post.action_post_now()
         live_post = post.live_post_ids
         live_post.twitter_follow_up_ids.unlink()
         live_post.twitter_follow_ups_prepared = False
@@ -225,7 +225,7 @@ class TestThreadAndReply(SocialTwitterExtendedCase):
                                ("<html>Bad gateway</html>", "<html>Bad gateway</html>")):
             post = self._create_post(thread_lines=["Second"])
             with self.mock_x_api(json_on={2: body}):
-                post.action_post()
+                post.action_post_now()
             live_post = post.live_post_ids
             self.assertEqual(live_post.state, "failed")
             self.assertIn("thread post 1 of 1 failed: ", live_post.failure_reason)

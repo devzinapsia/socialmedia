@@ -1,6 +1,6 @@
 #. Create a post in *Social Marketing* and select only Pro X accounts.
-#. Write a text longer than the standard X limit: the counter shows the
-   length without a maximum, and the preview shows the whole text.
+#. Write a text longer than the standard X limit: no counter is shown for
+   X, and the preview shows the whole text.
 #. Post or schedule it. If X rejects the text, the error returned by X is
    shown on the post of that account.
 

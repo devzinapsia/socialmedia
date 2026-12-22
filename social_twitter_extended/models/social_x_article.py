@@ -1,4 +1,3 @@
-import base64
 import json
 import logging
 
@@ -281,7 +280,9 @@ class SocialXArticle(models.Model):
         self.ensure_one()
         return {
             "campaign_id": self.utm_campaign_id.id,
-            "medium_id": self.account_id.utm_medium_id.id,
+            "medium_id": self.env["utm.mixin"]._utm_ref("utm.utm_medium_social_media").id,
+            "source_id": self.account_id.media_id._get_utm_source().id,
+            "utm_reference": f"{self._name},{self.id}",
         }
 
     def _prepare_twitter_comments(self):
@@ -339,7 +340,7 @@ class SocialXArticle(models.Model):
 
     def _upload_twitter_cover(self, account):
         """Upload the cover image to X and return the `cover_media` value of the draft."""
-        image_bytes = base64.b64decode(self.cover_image)
+        image_bytes = self.cover_image.content
         media_id, media_category = account._twitter_upload_image(image_bytes, guess_mimetype(image_bytes))
         return {"media_id": media_id, "media_category": media_category}
 

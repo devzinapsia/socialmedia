@@ -1,6 +1,8 @@
 Extends the X (formerly Twitter) integration of Odoo Social Marketing
 (technical module ``social_twitter``).
 
+This version of the module is for Odoo 20.0.
+
 Pro accounts
 ============
 
@@ -10,7 +12,7 @@ character limit (the "Max Post Length" of the X social media, 280 by
 default):
 
 - the post can be scheduled and published whatever its length;
-- the character counter only shows the current length;
+- the counter of the remaining characters is not shown for X;
 - the preview shows the whole message instead of cutting it at the
   standard limit.
 
@@ -45,6 +47,10 @@ published are not posted again (X would reject them as duplicates), the
 next one replies to the last post published. Posts that failed before
 version 19.0.1.0.2 have no such ids and are still posted again from the
 main message.
+
+The *Scheduled first comment* of Odoo 20 is also posted on X, as a reply to
+the main post. It is not part of the thread: the thread keeps its own chain
+from the main post. Odoo does not tell when that comment fails.
 
 The texts of the thread posts and of the campaign reply (see below) are
 prepared, with their tracked links, when the post is published, before
@@ -118,7 +124,7 @@ published (publishing it again would duplicate it on X), with the answer
 of X shown as error and no comments.
 
 The links of the first comment and of the campaign reply are tracked
-(UTM values of the campaign and of the X account) and saved before
+(UTM values of the campaign, of X and of the Article) and saved before
 anything is sent to X, so they exist when X fetches them to build the
 link cards. When several Articles are published at once (*Publish* in
 the list), each one is saved as soon as X has published it: an
@@ -200,7 +206,7 @@ A post with images failing when published by the scheduler, while the
 same post works when published immediately, was investigated. The
 suspected cause (images uploaded to X when the post is scheduled, their
 media ids expiring before publication; X media ids last 24 hours) is
-**not** what ``social_twitter`` does on Odoo 19: the images are uploaded
+**not** what ``social_twitter`` does (checked on Odoo 19): the images are uploaded
 when the post is published, in both cases, and a local reproduction
 showed that both paths send exactly the same requests to X. The real
 error returned by X on an affected post is needed to go further, so no

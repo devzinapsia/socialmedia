@@ -72,8 +72,8 @@ class SocialTwitterExtendedCase(SocialCase):
         })
         cls.social_accounts[0].twitter_user_id = "1234"
         cls.social_accounts[1].twitter_user_id = "5678"
-        cls.env["ir.config_parameter"].sudo().set_param("social.twitter_consumer_key", "key")
-        cls.env["ir.config_parameter"].sudo().set_param("social.twitter_consumer_secret_key", "secret_key")
+        cls.env["ir.config_parameter"].sudo().set_str("social.twitter_consumer_key", "key")
+        cls.env["ir.config_parameter"].sudo().set_str("social.twitter_consumer_secret_key", "secret_key")
 
     @classmethod
     def _get_social_media(cls):

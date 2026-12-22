@@ -1,4 +1,4 @@
-from odoo import _, api, models
+from odoo import api, models
 
 # Context key used to drop X from the local length check of `social.post`
 SKIP_TWITTER_LENGTH_CHECK = "social_twitter_extended_skip_length_check"
@@ -25,18 +25,22 @@ class SocialPostTemplate(models.Model):
         return message_fields
 
     @api.depends("account_ids.is_pro_account")
-    def _compute_twitter_post_limit_message(self):
-        super()._compute_twitter_post_limit_message()
+    def _compute_is_twitter_post_limit_exceed(self):
+        super()._compute_is_twitter_post_limit_exceed()
         for post in self.filtered("has_twitter_account"):
-            if not post._is_twitter_pro_only():
-                continue
-            post.is_twitter_post_limit_exceed = False
-            # Posts being published/published are left blank by `social_twitter`
-            if post.twitter_post_limit_message:
-                post.twitter_post_limit_message = _(
-                    "%(current_length)s characters (Pro account: the length is validated by X)",
-                    current_length=len(post.twitter_message or ""),
-                )
+            if post._is_twitter_pro_only():
+                post.is_twitter_post_limit_exceed = False
+
+    @api.depends("account_ids.is_pro_account")
+    def _compute_max_post_length_per_media(self):
+        """No countdown of the remaining characters for X when every X account is Pro."""
+        super()._compute_max_post_length_per_media()
+        for post in self:
+            if post._is_twitter_pro_only():
+                post.max_post_length_per_media = [
+                    limit for limit in post.max_post_length_per_media or []
+                    if limit["mediaType"] != "twitter"
+                ]
 
     @api.depends("account_ids.is_pro_account")
     def _compute_twitter_preview(self):

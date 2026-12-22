@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0+e\n"
+"Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-07 14:42+0000\n"
 "PO-Revision-Date: 2026-11-07 14:42+0000\n"
@@ -14,13 +14,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
-
-#. module: social_twitter_extended
-#. odoo-python
-#: code:addons/social_twitter_extended/models/social_post_template.py:0
-msgid ""
-"%(current_length)s characters (Pro account: the length is validated by X)"
-msgstr ""
 
 #. module: social_twitter_extended
 #. odoo-python
